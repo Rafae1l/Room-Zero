@@ -1,29 +1,42 @@
 using System.Collections.Generic;
 using UnityEngine;
-using Oculus.Interaction; // Meta XR Interaction SDK namespace
+using Oculus.Interaction;
 
 public class MixableVial : MonoBehaviour
 {
-    [Header("Recipe Setup")]
-    [Tooltip("The 2 base chemicals needed to complete this specific vial")]
-    public ChemicalColor requiredChem1;
-    public ChemicalColor requiredChem2;
-
-    [Header("Visuals & Snap")]
+    [Header("References")]
+    [SerializeField] private FormulaChecklist formulaChecklist;
     [SerializeField] private GameObject liquidMesh;
     [SerializeField] private Renderer liquidRenderer;
-    [SerializeField] private Color incompleteColor = new Color(0.5f, 0.5f, 0.5f, 0.8f);
-    [SerializeField] private Color completedColor = Color.magenta;
+    [SerializeField] private Color incompleteColor = new Color(0.5f, 0.5f, 0.5f, 1f);
     [SerializeField] private SnapInteractor snapInteractor;
 
-    private HashSet<ChemicalColor> addedChemicals = new HashSet<ChemicalColor>();
+    private List<ChemicalColor> addedChemicals = new List<ChemicalColor>();
     private bool isComplete = false;
+    private Color lockedCompletedColor;
+    private Material liquidMatInstance;
+
+    private void Awake()
+    {
+        if (liquidRenderer != null)
+        {
+            liquidMatInstance = liquidRenderer.material;
+        }
+    }
 
     private void Start()
     {
-        // Hide liquid and disable snapping to the Specimen Tank until mixed
-        if (liquidMesh != null) liquidMesh.SetActive(false);
-        if (snapInteractor != null) snapInteractor.enabled = false;
+        // Auto-find the whiteboard checklist if you forget to drag it in
+        if (formulaChecklist == null)
+        {
+            formulaChecklist = FindFirstObjectByType<FormulaChecklist>();
+        }
+
+        if (!isComplete)
+        {
+            if (liquidMesh != null) liquidMesh.SetActive(false);
+            if (snapInteractor != null) snapInteractor.enabled = false;
+        }
     }
 
     public void AddReagent(ChemicalColor chem)
@@ -33,7 +46,6 @@ public class MixableVial : MonoBehaviour
         addedChemicals.Add(chem);
         Debug.Log($"{gameObject.name} received {chem}");
 
-        // Show liquid after first pour
         if (liquidMesh != null && !liquidMesh.activeSelf)
             liquidMesh.SetActive(true);
 
@@ -49,34 +61,47 @@ public class MixableVial : MonoBehaviour
 
     private void CheckRecipe()
     {
-        if (addedChemicals.Contains(requiredChem1) && addedChemicals.Contains(requiredChem2))
+        if (formulaChecklist != null &&
+            formulaChecklist.TryCompleteAnyFormula(addedChemicals[0], addedChemicals[1], out Color matchedColor))
         {
             isComplete = true;
-            SetLiquidColor(completedColor);
+            lockedCompletedColor = matchedColor;
+            SetLiquidColor(lockedCompletedColor);
 
-            // Unlock snapping so this vial can now be inserted into the Specimen Tank!
             if (snapInteractor != null) snapInteractor.enabled = true;
             Debug.Log($"{gameObject.name} formula complete! Ready for specimen tank.");
         }
         else
         {
-            // Wrong mix! Reset the vial so the player can try again
-            Debug.Log($"{gameObject.name} wrong mixture! Resetting...");
+            Debug.Log($"{gameObject.name} invalid or duplicate mixture! Resetting...");
             ResetVial();
+        }
+    }
+
+    private void OnTransformParentChanged()
+    {
+        if (isComplete)
+        {
+            if (liquidMesh != null) liquidMesh.SetActive(true);
+            SetLiquidColor(lockedCompletedColor);
         }
     }
 
     public void ResetVial()
     {
+        if (isComplete) return;
+
         addedChemicals.Clear();
-        isComplete = false;
         if (liquidMesh != null) liquidMesh.SetActive(false);
         if (snapInteractor != null) snapInteractor.enabled = false;
     }
 
     private void SetLiquidColor(Color col)
     {
-        if (liquidRenderer != null)
-            liquidRenderer.material.color = col;
+        if (liquidMatInstance != null)
+        {
+            liquidMatInstance.SetColor("_BaseColor", col);
+            liquidMatInstance.color = col;
+        }
     }
 }
