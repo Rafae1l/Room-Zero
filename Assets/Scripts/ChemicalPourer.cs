@@ -8,12 +8,13 @@ public class ChemicalPourer : MonoBehaviour
     public ChemicalColor chemicalType;
     [SerializeField] private Transform spoutPoint;
     [SerializeField] private ParticleSystem pourParticles;
-    [SerializeField] private float pourAngleThreshold = 60f;
-    [SerializeField] private float pourRange = 0.5f;
+    [SerializeField] private float pourAngleThreshold = 95f; // Pours as soon as tilted past horizontal
+    [SerializeField] private float pourRange = 0.6f;
+    [SerializeField] private float pourRadius = 0.05f; // Wider stream so it's easy to hit tubes in VR
 
     private void Update()
     {
-        // Check if the bottle is tilted downward
+        // 0 = upside down, 90 = sideways, 180 = upright
         bool isTilted = Vector3.Angle(transform.up, Vector3.down) < pourAngleThreshold;
 
         if (isTilted)
@@ -34,13 +35,17 @@ public class ChemicalPourer : MonoBehaviour
     {
         if (spoutPoint == null) return;
 
-        // Cast a ray straight down from the bottle's spout
-        if (Physics.Raycast(spoutPoint.position, Vector3.down, out RaycastHit hit, pourRange))
+        Debug.DrawRay(spoutPoint.position, Vector3.down * pourRange, Color.green);
+
+        // SphereCastAll gives a forgiving width and ignores the bottle's own collider
+        RaycastHit[] hits = Physics.SphereCastAll(spoutPoint.position, pourRadius, Vector3.down, pourRange);
+        foreach (RaycastHit hit in hits)
         {
             MixableVial vial = hit.collider.GetComponentInParent<MixableVial>();
             if (vial != null)
             {
                 vial.AddReagent(chemicalType);
+                break;
             }
         }
     }
