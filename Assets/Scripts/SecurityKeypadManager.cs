@@ -107,4 +107,44 @@ public class SecurityKeypadManager : MonoBehaviour
             keypadDisplayText.text = message;
         }
     }
+
+    #if UNITY_EDITOR
+
+        [ContextMenu("TEST - Press 1")]
+        private void Test1() { if (Application.isPlaying) PressDigit("1"); }
+
+        [ContextMenu("TEST - Press 2")]
+        private void Test2() { if (Application.isPlaying) PressDigit("2"); }
+
+        [ContextMenu("TEST - Press 3")]
+        private void Test3() { if (Application.isPlaying) PressDigit("3"); }
+
+        [ContextMenu("TEST - Press 4")]
+        private void Test4() { if (Application.isPlaying) PressDigit("4"); }
+
+        [ContextMenu("TEST - Press 5")]
+        private void Test5() { if (Application.isPlaying) PressDigit("5"); }
+
+        [ContextMenu("TEST - Press 6")]
+        private void Test6() { if (Application.isPlaying) PressDigit("6"); }
+
+        [ContextMenu("TEST - Press 7")]
+        private void Test7() { if (Application.isPlaying) PressDigit("7"); }
+
+        [ContextMenu("TEST - Press 8")]
+        private void Test8() { if (Application.isPlaying) PressDigit("8"); }
+
+        [ContextMenu("TEST - Press 9")]
+        private void Test9() { if (Application.isPlaying) PressDigit("9"); }
+
+        [ContextMenu("TEST - Press 0")]
+        private void Test0() { if (Application.isPlaying) PressDigit("0"); }
+
+        [ContextMenu("TEST - CLR")]
+        private void TestClear() { if (Application.isPlaying) ClearCode(); }
+
+        [ContextMenu("TEST - OK")]
+        private void TestSubmit() { if (Application.isPlaying) SubmitCode(); }
+
+    #endif
 }

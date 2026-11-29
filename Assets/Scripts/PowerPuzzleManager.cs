@@ -111,4 +111,29 @@ public class PowerPuzzleManager : MonoBehaviour
         currentStep = 0;
         Debug.Log("Wrong sequence! Start again with Green.");
     }
+
+    #if UNITY_EDITOR
+
+        [ContextMenu("TEST - Press Green")]
+        private void TestGreen()
+        {
+            if (Application.isPlaying)
+                PressGreen();
+        }
+
+        [ContextMenu("TEST - Press Blue")]
+        private void TestBlue()
+        {
+            if (Application.isPlaying)
+                PressBlue();
+        }
+
+        [ContextMenu("TEST - Press Red")]
+        private void TestRed()
+        {
+            if (Application.isPlaying)
+                PressRed();
+        }
+
+    #endif
 }
