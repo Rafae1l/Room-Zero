@@ -8,6 +8,8 @@ public class FormulaChecklist : MonoBehaviour
     [SerializeField] private TextMeshProUGUI formula2Text; // Blue + Yellow
     [SerializeField] private TextMeshProUGUI formula3Text; // Red + Yellow
 
+    [SerializeField] private MainObjectiveBoard mainBoard;
+
     [Header("Result Colors for Each Formula")]
     [SerializeField] private Color formula1Color = new Color(0.6f, 0.1f, 0.9f, 1f); // Purple
     [SerializeField] private Color formula2Color = new Color(0.1f, 0.8f, 0.2f, 1f); // Green
@@ -69,5 +71,7 @@ public class FormulaChecklist : MonoBehaviour
         line.color = completedTextColor;
         line.ForceMeshUpdate();
         Debug.Log($"Whiteboard updated: {label} crossed off!");
+
+        if (mainBoard != null) mainBoard.RegisterChemicalCreated();
     }
 }

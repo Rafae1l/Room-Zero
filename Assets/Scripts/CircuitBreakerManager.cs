@@ -5,6 +5,8 @@ using UnityEngine.Events;
 public class CircuitBreakerManager : MonoBehaviour
 {
     [Header("Fuse Settings")]
+    [SerializeField] private CircuitHintPaper hintPaper;
+
     public int fusesInserted = 0;
     public int requiredFuses = 3;
     [SerializeField] private Renderer fusePanelLight;
@@ -42,6 +44,10 @@ public class CircuitBreakerManager : MonoBehaviour
         if (fusesComplete) return;
 
         fusesInserted++;
+        if (hintPaper != null){
+            hintPaper.UpdateFuseProgress(fusesInserted, requiredFuses);
+        }
+
         Debug.Log($"Fuse inserted! ({fusesInserted}/{requiredFuses})");
 
         if (fusesInserted >= requiredFuses)
@@ -81,11 +87,26 @@ public class CircuitBreakerManager : MonoBehaviour
         if (currentInputSequence.Count >= correctSwitchSequence.Count)
         {
             puzzleSolved = true;
+            if (hintPaper != null){
+                hintPaper.CompleteSwitchTask();
+            }
+
             SetPanelColor(powerRestoredColor);
             onPowerRestored?.Invoke();
             Debug.Log("Circuit sequence complete! Power restored to Specimen Tank!");
         }
     }
+
+        // Called automatically when a BreakerSwitch is flipped back OFF
+    public void UnregisterSwitchFlip(int switchID)
+    {
+        if (currentInputSequence.Contains(switchID))
+        {
+            currentInputSequence.Remove(switchID);
+            Debug.Log($"Switch {switchID} removed from sequence. Current count: {currentInputSequence.Count}");
+        }
+    }
+
 
     private void ResetAllSwitches()
     {

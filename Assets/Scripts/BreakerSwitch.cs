@@ -3,14 +3,14 @@ using UnityEngine;
 public class BreakerSwitch : MonoBehaviour
 {
     [Header("Switch Settings")]
-    [Tooltip("Unique ID for this switch (1, 2, 3, 4, or 5)")]
     public int switchID = 1;
     [SerializeField] private CircuitBreakerManager breakerManager;
 
-    [Header("Rotation Angles (Local X)")]
-    [SerializeField] private float offAngle = -45f;
-    [SerializeField] private float onAngle = 45f;
-    [SerializeField] private float triggerThreshold = 20f;
+    [Header("Trigger Sensitivity")]
+    [Tooltip("Degrees pulled down to turn ON")]
+    [SerializeField] private float pullDegreesToTurnOn = 35f;
+    [Tooltip("Degrees pushed back up to turn OFF (keep lower than TurnOn to avoid flickering)")]
+    [SerializeField] private float releaseDegreesToTurnOff = 20f;
 
     [Header("Switch Indicator LED")]
     [SerializeField] private Renderer ledRenderer;
@@ -19,6 +19,12 @@ public class BreakerSwitch : MonoBehaviour
 
     private bool isOn = false;
     private Material ledMat;
+    private Quaternion offRotation;
+
+    private void Awake()
+    {
+        offRotation = transform.localRotation;
+    }
 
     private void Start()
     {
@@ -32,33 +38,42 @@ public class BreakerSwitch : MonoBehaviour
 
     private void Update()
     {
-        if (isOn) return;
+        float anglePulled = Quaternion.Angle(offRotation, transform.localRotation);
 
-        // Read current local X rotation (normalized to -180..180)
-        float currentX = transform.localEulerAngles.x;
-        if (currentX > 180f) currentX -= 360f;
-
-        // Check if the player rotated the lever past the ON threshold
-        if (currentX >= triggerThreshold)
+        if (!isOn && anglePulled >= pullDegreesToTurnOn)
         {
             TurnOn();
+        }
+        else if (isOn && anglePulled <= releaseDegreesToTurnOff)
+        {
+            TurnOff();
         }
     }
 
     private void TurnOn()
     {
         isOn = true;
-        transform.localEulerAngles = new Vector3(onAngle, 0f, 0f);
         SetLED(onColor);
+        Debug.Log($"Switch {switchID} turned ON!");
 
         if (breakerManager != null)
             breakerManager.RegisterSwitchFlip(switchID);
     }
 
+    private void TurnOff()
+    {
+        isOn = false;
+        SetLED(offColor);
+        Debug.Log($"Switch {switchID} turned OFF!");
+
+        if (breakerManager != null)
+            breakerManager.UnregisterSwitchFlip(switchID);
+    }
+
     public void ResetSwitch()
     {
         isOn = false;
-        transform.localEulerAngles = new Vector3(offAngle, 0f, 0f);
+        transform.localRotation = offRotation;
         SetLED(offColor);
     }
 
