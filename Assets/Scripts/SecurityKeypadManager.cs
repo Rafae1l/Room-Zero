@@ -12,6 +12,12 @@ public class SecurityKeypadManager : MonoBehaviour
     public Transform cabinetDoorHinge;
     public float cabinetOpenAngle = 90f;
 
+    [Header("Keypad Audio")]
+    [SerializeField] private AudioSource keypadAudioSource;
+    [SerializeField] private AudioClip correctCodeClip;
+    [SerializeField] private AudioClip wrongCodeClip;
+
+
     private string enteredCode = "";
     private bool powerRestored = false;
     private bool unlocked = false;
@@ -79,6 +85,9 @@ public class SecurityKeypadManager : MonoBehaviour
 
             UpdateDisplay("ACCESS GRANTED");
             OpenCabinet();
+            if (keypadAudioSource != null && correctCodeClip != null) keypadAudioSource.PlayOneShot(correctCodeClip);
+
+            
 
             Debug.Log("Correct code! Cabinet unlocked.");
         }
@@ -86,6 +95,8 @@ public class SecurityKeypadManager : MonoBehaviour
         {
             UpdateDisplay("INVALID CODE");
             enteredCode = "";
+            if (keypadAudioSource != null && wrongCodeClip != null) keypadAudioSource.PlayOneShot(wrongCodeClip);
+
 
             Debug.Log("Incorrect security code.");
         }

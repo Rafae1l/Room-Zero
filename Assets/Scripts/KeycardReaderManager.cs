@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class KeycardReaderManager : MonoBehaviour
@@ -13,22 +12,62 @@ public class KeycardReaderManager : MonoBehaviour
 
     [Header("Exit Door")]
     public Transform exitDoor;
-    public float openAngle = 90f;
+    public Vector3 slideOffset = new Vector3(1.2f, 0f, 0f);
+    public float slideSpeed = 2.0f;
+
+    [Header("Misty Portal")]
+    public GameObject mistyPortal;
+
+    [Header("Door Audio")]
+    [SerializeField] private AudioSource doorAudioSource;
+    [SerializeField] private AudioClip doorSlideClip1;
+    [SerializeField] private AudioClip doorSlideClip2;
 
     private bool unlocked = false;
-    private Quaternion closedRotation;
+    private bool doorIsOpening = false;
+    private Vector3 closedPosition;
+    private Vector3 openPosition;
 
     private void Start()
     {
-        //Remember the door's original rotation
         if (exitDoor != null)
         {
-            closedRotation = exitDoor.localRotation;
+            closedPosition = exitDoor.localPosition;
+            openPosition = closedPosition + slideOffset;
         }
 
-        //Start with the reader locked
+        // Keep the misty portal hidden until the door finishes opening
+        if (mistyPortal != null)
+        {
+            mistyPortal.SetActive(false);
+        }
+
         unlocked = false;
         UpdateIndicator(lockedColor);
+    }
+
+    private void Update()
+    {
+        if (!doorIsOpening || exitDoor == null)
+            return;
+
+        exitDoor.localPosition = Vector3.MoveTowards(
+            exitDoor.localPosition,
+            openPosition,
+            slideSpeed * Time.deltaTime
+        );
+
+        // Once the door reaches the open position, ignite the misty portal!
+        if (Vector3.Distance(exitDoor.localPosition, openPosition) < 0.001f)
+        {
+            exitDoor.localPosition = openPosition;
+            doorIsOpening = false;
+
+            if (mistyPortal != null)
+            {
+                mistyPortal.SetActive(true);
+            }
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -36,7 +75,6 @@ public class KeycardReaderManager : MonoBehaviour
         if (unlocked || exitKeycard == null)
             return;
 
-        //Check whether the detected object is our keycard
         if (other.gameObject == exitKeycard ||
             other.transform.IsChildOf(exitKeycard.transform))
         {
@@ -47,18 +85,23 @@ public class KeycardReaderManager : MonoBehaviour
     private void UnlockDoor()
     {
         unlocked = true;
-
-        //Change indicator from red to green
         UpdateIndicator(unlockedColor);
 
-        //Open the exit door
         if (exitDoor != null)
         {
-            exitDoor.localRotation =
-                closedRotation * Quaternion.Euler(0, openAngle, 0);
+            doorIsOpening = true;
+
+            if (doorAudioSource != null)
+            {
+                if (doorSlideClip1 != null)
+                    doorAudioSource.PlayOneShot(doorSlideClip1);
+
+                if (doorSlideClip2 != null)
+                    doorAudioSource.PlayOneShot(doorSlideClip2);
+            }
         }
 
-        Debug.Log("Keycard accepted! Exit door unlocked.");
+        Debug.Log("Keycard accepted! Exit door sliding open.");
     }
 
     private void UpdateIndicator(Color color)
