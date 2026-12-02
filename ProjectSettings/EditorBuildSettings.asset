@@ -15,11 +15,11 @@ EditorBuildSettings:
     path: Assets/Scenes/LabRoom.unity
     guid: b3ad4598b3c7dce4895a3e0106c3d568
   - enabled: 1
-    path: Assets/Scenes/Room 3.unity
-    guid: 6af449977e66b3e4ab3678c9fc9b196e
-  - enabled: 0
     path: Assets/Scenes/LabRoom_Milestone2.unity
     guid: 841ebdac1a76cc940ada8d94d6726e69
+  - enabled: 1
+    path: Assets/Scenes/Room 3.unity
+    guid: 6af449977e66b3e4ab3678c9fc9b196e
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
