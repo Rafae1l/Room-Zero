@@ -10,6 +10,11 @@ public class MainObjectiveBoard : MonoBehaviour
     [SerializeField] private TextMeshProUGUI objective4Text; // Create chemical stabilizations (0/3)
     [SerializeField] private TextMeshProUGUI objective5Text; // Stabilize the specimen
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource boardAudioSource;
+    [SerializeField] private AudioClip objectiveCompleteClip;
+
+
     [Header("Completed Styling")]
     [SerializeField] private Color completedColor = new Color(0.15f, 0.55f, 0.15f, 1f);
 
@@ -44,6 +49,8 @@ public class MainObjectiveBoard : MonoBehaviour
         line.fontStyle |= FontStyles.Strikethrough;
         line.color = completedColor;
         line.ForceMeshUpdate();
+        if (boardAudioSource != null && objectiveCompleteClip != null) boardAudioSource.PlayOneShot(objectiveCompleteClip);
+
         Debug.Log($"Main Board updated: {logLabel}");
     }
 }

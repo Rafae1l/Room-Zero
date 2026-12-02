@@ -11,6 +11,11 @@ public class CircuitHintPaper : MonoBehaviour
     [SerializeField] private string fuseTaskPrefix = "[ ] Find and insert all 6 fuses";
     [SerializeField] private Color completedColor = new Color(0.15f, 0.55f, 0.15f, 1f);
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource boardAudioSource;
+    [SerializeField] private AudioClip objectiveCompleteClip;
+
+
     private void Start()
     {
         UpdateFuseProgress(0, 6);
@@ -44,5 +49,7 @@ public class CircuitHintPaper : MonoBehaviour
         switchHintText.fontStyle |= FontStyles.Strikethrough;
         switchHintText.color = completedColor;
         switchHintText.ForceMeshUpdate();
+        if (boardAudioSource != null && objectiveCompleteClip != null)    boardAudioSource.PlayOneShot(objectiveCompleteClip);
+
     }
 }

@@ -10,6 +10,11 @@ public class FormulaChecklist : MonoBehaviour
 
     [SerializeField] private MainObjectiveBoard mainBoard;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource boardAudioSource;
+    [SerializeField] private AudioClip objectiveCompleteClip;
+
+
     [Header("Result Colors for Each Formula")]
     [SerializeField] private Color formula1Color = new Color(0.6f, 0.1f, 0.9f, 1f); // Purple
     [SerializeField] private Color formula2Color = new Color(0.1f, 0.8f, 0.2f, 1f); // Green
@@ -70,6 +75,8 @@ public class FormulaChecklist : MonoBehaviour
         line.fontStyle |= FontStyles.Strikethrough;
         line.color = completedTextColor;
         line.ForceMeshUpdate();
+        if (boardAudioSource != null && objectiveCompleteClip != null) boardAudioSource.PlayOneShot(objectiveCompleteClip);
+
         Debug.Log($"Whiteboard updated: {label} crossed off!");
 
         if (mainBoard != null) mainBoard.RegisterChemicalCreated();
