@@ -14,7 +14,7 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/LabRoom.unity
     guid: b3ad4598b3c7dce4895a3e0106c3d568
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/LabRoom_Milestone2.unity
     guid: 841ebdac1a76cc940ada8d94d6726e69
   - enabled: 1
